@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
 import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { BookmarkPlus, BriefcaseBusiness, Check, Plus, RefreshCw, Undo2, Settings2, Shuffle, Sun, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -108,27 +108,27 @@ function PlanBody(p: {
   const loggedCount = day.meals.filter(m => isLogged(mealKey(m))).length;
 
   return <div className="fade-in pb-8">
-    <div className="flex items-start justify-between gap-3 mb-4">
-      <div><h1 className="text-2xl font-bold">Plano alimentar<span className="text-primary">.</span></h1>
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 mb-4">
+      <div className="min-w-0"><h1 className="text-2xl font-bold">Plano alimentar<span className="text-primary">.</span></h1>
         <p className="text-xs text-muted-foreground mt-1">Meta: {kcal10(goals.calories).toLocaleString('pt-BR')} kcal · {goals.protein} g de proteína</p></div>
       <Button variant="secondary" size="icon" title="Preferências e restrições" aria-label="Preferências e restrições" onClick={() => p.setPrefOpen(true)}><Settings2/></Button>
     </div>
 
     <div role="tablist" aria-label="Visão do plano" className="grid grid-cols-3 bg-secondary p-1 rounded-md mb-4">
       {([['dia', 'Hoje'], ['semana', 'Semana'], ['receitas', 'Receitas']] as const).map(([t, label]) =>
-        <button key={t} role="tab" aria-selected={p.tab === t} className={`py-2.5 text-sm rounded-sm font-medium ${p.tab === t ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'}`} onClick={() => p.setTab(t)}>{label}</button>)}
+        <button type="button" key={t} role="tab" aria-selected={p.tab === t} className={`min-h-11 py-2.5 text-sm rounded-sm font-medium ${p.tab === t ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'}`} onClick={() => p.setTab(t)}>{label}</button>)}
     </div>
 
     {p.tab === 'dia' && <>
       <div className="flex gap-1 mb-3 overflow-x-auto" role="group" aria-label="Dia da semana">{DAYS.map((d, i) =>
-        <button key={d} className={`flex-1 min-w-11 py-2 rounded-md text-xs ${weekday === i ? 'bg-primary text-primary-foreground font-semibold' : 'bg-secondary text-muted-foreground'}`} onClick={() => p.setWeekday(i)} aria-pressed={weekday === i}>
+        <button type="button" key={d} className={`flex-1 min-w-11 min-h-11 py-2 rounded-md text-xs ${weekday === i ? 'bg-primary text-primary-foreground font-semibold' : 'bg-secondary text-muted-foreground'}`} onClick={() => p.setWeekday(i)} aria-pressed={weekday === i}>
           {d}{isTrainingWeekday(i) ? <span className="block text-[9px] leading-none mt-0.5">treino</span> : <span className="block text-[9px] leading-none mt-0.5 opacity-0">.</span>}</button>)}</div>
 
       <section className="panel p-4 mb-4">
         <div className="flex items-baseline justify-between gap-2"><p className="text-2xl font-bold tabular-nums">{kcal10(day.kcal).toLocaleString('pt-BR')}<span className="text-sm font-normal text-muted-foreground"> kcal</span></p><p className="text-sm text-muted-foreground tabular-nums">{day.p} g proteína</p></div>
         <div className="h-1.5 bg-secondary rounded-full mt-2 overflow-hidden" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Calorias do plano em relação à meta"><div className="h-full bg-primary" style={{ width: `${pct}%` }}/></div>
         <p className="text-xs text-muted-foreground mt-2">{status} · {training ? 'dia de treino, mais carboidrato antes do treino' : 'dia de descanso'}</p>
-        {today && <div className="mt-3 flex gap-2">
+        {today && <div className="mt-3 grid grid-cols-1 gap-2 min-[380px]:flex">
           {loggedCount < day.meals.length && <Button className="flex-1" disabled={p.busy} onClick={() => void logDay()}><Check/>Comi o plano de hoje</Button>}
           {loggedCount > 0 && <Button variant="outline" className={loggedCount < day.meals.length ? '' : 'flex-1'} disabled={p.busy} onClick={() => void undoDay()}><Undo2/>{loggedCount < day.meals.length ? 'Desfazer' : 'Desfazer o dia'}</Button>}</div>}
       </section>
@@ -174,12 +174,12 @@ function PlanBody(p: {
 
 function WeekView({ week, onEdit }: { week: Day[]; onEdit: (i: number) => void }) {
   return <div className="space-y-2">
-    <p className="text-xs text-muted-foreground">Cada dia já inclui as trocas e cardápios que você escolheu em Hoje. A <a className="text-primary underline" href="/compras">lista de compras</a> soma exatamente estes alimentos.</p>
+    <p className="text-xs text-muted-foreground">Cada dia já inclui as trocas e cardápios que você escolheu em Hoje. A <Link className="text-primary underline" to="/compras">lista de compras</Link> soma exatamente estes alimentos.</p>
     {week.map((d, i) => <details key={i} className="panel p-4">
-      <summary className="cursor-pointer flex items-center justify-between gap-2 text-sm"><span className="font-semibold">{DAYS[i]}<span className="text-xs font-normal text-muted-foreground"> · {isTrainingWeekday(i) ? 'treino' : 'descanso'}</span></span><span className="text-xs text-muted-foreground tabular-nums">{(Math.round(d.kcal / 10) * 10).toLocaleString('pt-BR')} kcal · {d.p} g prot.</span></summary>
+      <summary className="cursor-pointer min-h-11 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 text-sm"><span className="font-semibold min-w-0">{DAYS[i]}<span className="text-xs font-normal text-muted-foreground"> · {isTrainingWeekday(i) ? 'treino' : 'descanso'}</span></span><span className="text-xs text-muted-foreground tabular-nums">{(Math.round(d.kcal / 10) * 10).toLocaleString('pt-BR')} kcal · {d.p} g prot.</span></summary>
       {d.meals.map(m => <div key={m.type} className="mt-3 border-t border-border pt-2 text-sm">
         <p className="flex justify-between gap-3"><span className="font-medium">{m.label}</span><span className="text-xs text-muted-foreground text-right">{m.option.name}</span></p>
-        <ul className="mt-1">{m.items.map(it => <li key={it.slot} className="flex justify-between gap-3 text-xs py-0.5"><span>{it.food.name}</span><span className="text-muted-foreground text-right">{it.text}</span></li>)}</ul>
+        <ul className="mt-1">{m.items.map(it => <li key={it.slot} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 text-xs py-1"><span className="min-w-0">{it.food.name}</span><span className="max-w-36 text-muted-foreground text-right">{it.text}</span></li>)}</ul>
       </div>)}
       <Button size="sm" variant="secondary" className="w-full mt-3" onClick={() => onEdit(i)}><RefreshCw/>Trocar alimentos deste dia</Button>
     </details>)}
