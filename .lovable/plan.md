@@ -22,3 +22,14 @@
 - Novo helper puro `weekConfig(profile, goals, settings, prefs, states)` em `plan-engine.ts` retornando `{ base, opts }`; `plano.tsx` usa `buildWeek(...)[weekday]` para Hoje e `compras.tsx` consome o mesmo helper.
 - `trainingDays: trainingWeekdays(profile.training_days)` passado em todos os pontos.
 - `shiftDays` salvo como lista de dias em plan-storage, substituindo o booleano/contagem (com migração do valor antigo).
+
+## Sugestões de melhorias para o app (próximas etapas, não incluídas nesta rodada)
+- **Copiar ontem / refeições salvas:** repetir um dia ou uma refeição com um toque no Diário.
+- **Meta adaptativa:** usar a média de peso de 7 dias para sugerir ajuste de calorias toda semana.
+- **Resumo pós-treino e recordes:** volume total, recordes pessoais e comparação com a semana anterior.
+- **Trocar exercício:** alternativa equivalente quando o aparelho estiver ocupado.
+- **Comparar fotos de progresso:** antes e depois lado a lado, pela mesma pose.
+- **Receitas brasileiras do plano:** preparo simples para as refeições sugeridas.
+- **Relatório semanal em PDF/CSV:** para mostrar ao nutricionista ou personal.
+- **Preferências salvas na conta:** trocas, cardápios e lista de compras no celular e no computador (hoje ficam só no aparelho).
+- **Sequência gentil:** dias seguidos batendo proteína e água, sem punir dias perdidos.
