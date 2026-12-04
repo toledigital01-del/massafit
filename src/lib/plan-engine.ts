@@ -169,6 +169,9 @@ export type WeekOpts = { states?: Record<string, PlanState>; shiftDays?: number[
 export function dayCtx(base: Omit<Ctx, 'dayIndex' | 'training' | 'state' | 'shift'> & { shift?: boolean }, d: number, o: WeekOpts = {}): Ctx {
   return { ...base, shift: o.shiftDays ? o.shiftDays.includes(d) : !!base.shift, training: isTrainingWeekday(d, o.trainingDays), dayIndex: d, state: o.states?.[String(d)] ?? EMPTY_STATE };
 }
+/** Opções da semana usadas por Hoje, Semana e Compras: mesmos treinos (do perfil), plantões e trocas. */
+export const weekOpts = (trainingDaysCount: number | undefined, shiftDays: number[], states: Record<string, PlanState>): WeekOpts =>
+  ({ states, shiftDays, trainingDays: trainingWeekdays(trainingDaysCount ?? 4) });
 export function buildWeek(goals: Goals, base: Omit<Ctx, 'dayIndex' | 'training' | 'state' | 'shift'> & { shift?: boolean }, o: WeekOpts = {}): Day[] {
   return Array.from({ length: 7 }, (_, d) => buildDay(goals, dayCtx(base, d, o)));
 }

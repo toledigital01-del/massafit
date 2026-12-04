@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { calculateGoals, localDay, objectiveOf, type Objective } from '@/lib/nutrition';
 import { ObjectiveCard } from '@/components/objective-card';
 import { MealTitle, mealCardClass } from '@/components/meal-title';
-import { buildDay, buildWeek, isTrainingWeekday, optionsFor, swapCandidates, weekdayIndex, type Day, type Goals, type Item, type Meal, type PlanState, type Prefs } from '@/lib/plan-engine';
+import { buildWeek, dayCtx, buildDay, weekOpts, optionsFor, swapCandidates, weekdayIndex, type Day, type Goals, type WeekOpts, type Item, type Meal, type PlanState, type Prefs } from '@/lib/plan-engine';
 import { DEFAULT_SETTINGS, loadFavorites, loadPrefs, loadSettings, loadStates, saveFavorites, savePrefs, saveSettings, saveStates, stateFor, type Favorite, type PlanSettings } from '@/lib/plan-storage';
 import { macrosOf, type Tag } from '@/lib/plan-foods';
 import type { MealType } from '@/lib/plan-templates';
@@ -48,7 +48,6 @@ function Plan() {
   useEffect(() => { try { const all = JSON.parse(localStorage.getItem(LOGGED_KEY) ?? '{}') as Record<string, string[]>; const t = localDay(); setDoneState(Object.fromEntries(Object.entries(all).filter(([k]) => k.startsWith(t)))); } catch { /* ignora */ } }, []);
   useEffect(() => { setSettings(loadSettings()); setPrefs(loadPrefs()); setStates(loadStates()); setFavs(loadFavorites()); }, []);
 
-  const training = isTrainingWeekday(weekday);
   const state = stateFor(states, weekday);
   const patchState = (fn: (s: PlanState) => PlanState) => setStates(all => { const next = { ...all, [String(weekday)]: fn(stateFor(all, weekday)) }; saveStates(next); return next; });
   const patchSettings = (s: PlanSettings) => { setSettings(s); saveSettings(s); };
@@ -58,21 +57,25 @@ function Plan() {
     const g = data.goals ?? calculateGoals(data.profile ?? { name: '', sex: 'male', age: 47, height: 177, weight: 69, target_weight: 75, activity: 1.55, training_days: 4, shifts: false });
     const goals: Goals = { calories: g.calories, protein: g.protein, carbs: g.carbs, fat: g.fat };
     const objective = objectiveOf(data.profile ?? { weight: 69, target_weight: 75 });
-    return <PlanBody {...{ objective, goals, settings, prefs, state, weekday, setWeekday, training, tab, setTab, patchState, patchSettings, patchPrefs, favs, setFavs, swapFor, setSwapFor, prefOpen, setPrefOpen, states, done, setDone, act, busy, meals: data.meals }} />;
+    const wo = weekOpts(data.profile?.training_days ?? 4, settings.shiftDays, states);
+    const training = !!wo.trainingDays?.includes(weekday);
+    return <PlanBody {...{ wo, objective, goals, settings, prefs, state, weekday, setWeekday, training, tab, setTab, patchState, patchSettings, patchPrefs, favs, setFavs, swapFor, setSwapFor, prefOpen, setPrefOpen, states, done, setDone, act, busy, meals: data.meals }} />;
   }}</DataBoundary>;
 }
 
 type Act = (d: never) => Promise<boolean>;
 function PlanBody(p: {
-  objective: Objective; goals: Goals; settings: PlanSettings; prefs: Prefs; state: PlanState; weekday: number; setWeekday: (n: number) => void; training: boolean;
+  wo: WeekOpts; objective: Objective; goals: Goals; settings: PlanSettings; prefs: Prefs; state: PlanState; weekday: number; setWeekday: (n: number) => void; training: boolean;
   tab: 'dia' | 'semana' | 'receitas'; setTab: (t: 'dia' | 'semana' | 'receitas') => void; patchState: (fn: (s: PlanState) => PlanState) => void;
   patchSettings: (s: PlanSettings) => void; patchPrefs: (p: Prefs) => void; favs: Favorite[]; setFavs: (f: Favorite[]) => void;
   swapFor: { meal: Meal; item: Item } | null; setSwapFor: (v: { meal: Meal; item: Item } | null) => void; prefOpen: boolean; setPrefOpen: (b: boolean) => void; states: Record<string, PlanState>;
   done: Record<string, string[]>; setDone: Dispatch<SetStateAction<Record<string, string[]>>>; act: Act; busy: boolean; meals: { id: string; meal: string }[];
 }) {
   const { goals, settings, prefs, state, weekday, training } = p;
-  const day: Day = useMemo(() => buildDay(goals, { meals: settings.meals, training, shift: settings.shift, prefs, state, dayIndex: weekday, objective: p.objective }), [p.objective, goals, settings, training, prefs, state, weekday]);
-  const week: Day[] = useMemo(() => p.tab === 'semana' ? buildWeek(goals, { meals: settings.meals, prefs, objective: p.objective }, { states: p.states, shiftDays: settings.shift ? [0, 1, 2, 3, 4, 5, 6] : [] }) : [], [p.objective, p.tab, goals, settings, prefs, p.states]);
+  const shiftToday = settings.shiftDays.includes(weekday);
+  // Hoje é exatamente o dia correspondente da Semana (mesmo contexto de treino, plantão e trocas).
+  const day: Day = useMemo(() => buildDay(goals, dayCtx({ meals: settings.meals, prefs, objective: p.objective }, weekday, p.wo)), [p.objective, goals, settings.meals, prefs, weekday, p.wo]);
+  const week: Day[] = useMemo(() => p.tab === 'semana' ? buildWeek(goals, { meals: settings.meals, prefs, objective: p.objective }, p.wo) : [], [p.objective, p.tab, goals, settings.meals, prefs, p.wo]);
   const today = weekday === weekdayIndex(new Date());
 
   const mealsRef = useRef(p.meals); mealsRef.current = p.meals;
@@ -122,7 +125,7 @@ function PlanBody(p: {
     {p.tab === 'dia' && <>
       <div className="flex gap-1 mb-3 overflow-x-auto" role="group" aria-label="Dia da semana">{DAYS.map((d, i) =>
         <button type="button" key={d} className={`flex-1 min-w-11 min-h-11 py-2 rounded-md text-xs ${weekday === i ? 'bg-primary text-primary-foreground font-semibold' : 'bg-secondary text-muted-foreground'}`} onClick={() => p.setWeekday(i)} aria-pressed={weekday === i}>
-          {d}{isTrainingWeekday(i) ? <span className="block text-[9px] leading-none mt-0.5">treino</span> : <span className="block text-[9px] leading-none mt-0.5 opacity-0">.</span>}</button>)}</div>
+          {d}{p.wo.trainingDays?.includes(i) ? <span className="block text-[9px] leading-none mt-0.5">treino</span> : <span className="block text-[9px] leading-none mt-0.5 opacity-0">.</span>}</button>)}</div>
 
       <section className="panel p-4 mb-4">
         <div className="flex items-baseline justify-between gap-2"><p className="text-2xl font-bold tabular-nums">{kcal10(day.kcal).toLocaleString('pt-BR')}<span className="text-sm font-normal text-muted-foreground"> kcal</span></p><p className="text-sm text-muted-foreground tabular-nums">{day.p} g proteína</p></div>
@@ -153,15 +156,15 @@ function PlanBody(p: {
       {p.favs.length > 0 && <section className="panel p-4 mt-4"><h2 className="font-semibold mb-2">Favoritos</h2>{p.favs.map(f => <div key={f.id} className="flex items-center gap-2 mt-2"><Button size="sm" variant="secondary" className="flex-1 justify-start text-xs" disabled={p.busy} onClick={() => void p.act({ kind: 'custom', day: localDay(), meal: f.meal, items: f.items } as never)}>{f.name} · {kcal10(f.items.reduce((s, i) => s + i.calories, 0))} kcal</Button><Button size="icon" variant="ghost" title="Apagar favorito" aria-label="Apagar favorito" onClick={() => { const n = p.favs.filter(x => x.id !== f.id); p.setFavs(n); saveFavorites(n); }}><Trash2 className="text-muted-foreground"/></Button></div>)}</section>}
     </>}
 
-    {p.tab === 'semana' && <WeekView week={week} onEdit={i => { p.setWeekday(i); p.setTab('dia'); }} />}
+    {p.tab === 'semana' && <WeekView week={week} wo={p.wo} onEdit={i => { p.setWeekday(i); p.setTab('dia'); }} />}
     {p.tab === 'receitas' && <RecipesView objective={p.objective} prefs={prefs} busy={p.busy} isLogged={isLogged} register={register} undo={undo} />}
 
     <details className="panel p-4 mt-5">
       <summary className="cursor-pointer text-sm font-medium">Ajustes do plano</summary>
       <div className="mt-3 space-y-3">
         <div><p className="text-xs text-muted-foreground mb-1">Tipo de dia</p><div className="grid grid-cols-2 bg-secondary p-1 rounded-md">
-          <Button size="sm" variant={settings.shift ? 'ghost' : 'default'} onClick={() => p.patchSettings({ ...settings, shift: false })}><Sun/>Folga</Button>
-          <Button size="sm" variant={settings.shift ? 'default' : 'ghost'} onClick={() => p.patchSettings({ ...settings, shift: true })}><BriefcaseBusiness/>Plantão (marmita)</Button></div></div>
+          <Button size="sm" variant={shiftToday ? 'ghost' : 'default'} onClick={() => p.patchSettings({ ...settings, shiftDays: settings.shiftDays.filter(d => d !== weekday) })}><Sun/>Folga</Button>
+          <Button size="sm" variant={shiftToday ? 'default' : 'ghost'} onClick={() => p.patchSettings({ ...settings, shiftDays: [...settings.shiftDays.filter(d => d !== weekday), weekday].sort() })}><BriefcaseBusiness/>Plantão (marmita)</Button></div></div>
         <div><p className="text-xs text-muted-foreground mb-1">Refeições por dia</p><div className="grid grid-cols-3 bg-secondary p-1 rounded-md">{([4, 5, 6] as const).map(n => <Button key={n} size="sm" variant={settings.meals === n ? 'default' : 'ghost'} onClick={() => p.patchSettings({ ...settings, meals: n })}>{n}</Button>)}</div></div>
       </div>
     </details>
@@ -172,11 +175,11 @@ function PlanBody(p: {
   </div>;
 }
 
-function WeekView({ week, onEdit }: { week: Day[]; onEdit: (i: number) => void }) {
+function WeekView({ week, wo, onEdit }: { week: Day[]; wo: WeekOpts; onEdit: (i: number) => void }) {
   return <div className="space-y-2">
     <p className="text-xs text-muted-foreground">Cada dia já inclui as trocas e cardápios que você escolheu em Hoje. A <Link className="text-primary underline" to="/compras">lista de compras</Link> soma exatamente estes alimentos.</p>
     {week.map((d, i) => <details key={i} className="panel p-4">
-      <summary className="cursor-pointer min-h-11 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 text-sm"><span className="font-semibold min-w-0">{DAYS[i]}<span className="text-xs font-normal text-muted-foreground"> · {isTrainingWeekday(i) ? 'treino' : 'descanso'}</span></span><span className="text-xs text-muted-foreground tabular-nums">{(Math.round(d.kcal / 10) * 10).toLocaleString('pt-BR')} kcal · {d.p} g prot.</span></summary>
+      <summary className="cursor-pointer min-h-11 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 text-sm"><span className="font-semibold min-w-0">{DAYS[i]}<span className="text-xs font-normal text-muted-foreground"> · {wo.trainingDays?.includes(i) ? 'treino' : 'descanso'}{wo.shiftDays?.includes(i) ? ' · plantão' : ''}</span></span><span className="text-xs text-muted-foreground tabular-nums">{(Math.round(d.kcal / 10) * 10).toLocaleString('pt-BR')} kcal · {d.p} g prot.</span></summary>
       {d.meals.map(m => <div key={m.type} className="mt-3 border-t border-border pt-2 text-sm">
         <p className="flex justify-between gap-3"><span className="font-medium">{m.label}</span><span className="text-xs text-muted-foreground text-right">{m.option.name}</span></p>
         <ul className="mt-1">{m.items.map(it => <li key={it.slot} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 text-xs py-1"><span className="min-w-0">{it.food.name}</span><span className="max-w-36 text-muted-foreground text-right">{it.text}</span></li>)}</ul>

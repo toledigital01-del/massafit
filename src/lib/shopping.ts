@@ -70,9 +70,9 @@ export function weeklyShoppingList(shiftDays = 0, days = 7): ShopItem[] {
 export const formatQty = (g: number) => (g >= 1000 ? `${(g / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} kg` : `${Math.round(g)} g`);
 
 /** Lista de compras = soma do mesmo plano que aparece em /plano: cada dia da semana com as trocas e opções escolhidas, e os dias de plantão em marmita. */
-export function planShoppingList(goals: Goals, opts: { meals: 4 | 5 | 6; prefs: Prefs; shiftDays: number; days?: 7 | 14 | 30; objective?: 'gain' | 'lose' | 'maintain'; states?: Record<string, PlanState> }): ShopItem[] {
-  const shiftN = Math.min(Math.max(opts.shiftDays, 0), 7);
-  const week = buildWeek(goals, { meals: opts.meals, prefs: opts.prefs, ...(opts.objective ? { objective: opts.objective } : {}) }, { states: opts.states ?? {}, shiftDays: Array.from({ length: shiftN }, (_, d) => d) });
+export function planShoppingList(goals: Goals, opts: { meals: 4 | 5 | 6; prefs: Prefs; shiftDays: number | number[]; trainingDays?: number[]; days?: 7 | 14 | 30; objective?: 'gain' | 'lose' | 'maintain'; states?: Record<string, PlanState> }): ShopItem[] {
+  const shift = Array.isArray(opts.shiftDays) ? opts.shiftDays : Array.from({ length: Math.min(Math.max(opts.shiftDays, 0), 7) }, (_, d) => d);
+  const week = buildWeek(goals, { meals: opts.meals, prefs: opts.prefs, ...(opts.objective ? { objective: opts.objective } : {}) }, { states: opts.states ?? {}, shiftDays: shift, ...(opts.trainingDays ? { trainingDays: opts.trainingDays } : {}) });
   const period = Array.from({ length: opts.days ?? 7 }, (_, d) => week[d % 7]).filter((d): d is NonNullable<typeof d> => !!d);
   return shoppingFromWeek(period).filter(l => l.grams > 0).map(l => ({ name: l.food.name, grams: l.grams, category: GROUP_LABEL[l.food.group], food: l.food }))
     .sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name));

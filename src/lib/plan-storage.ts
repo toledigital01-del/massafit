@@ -1,9 +1,10 @@
 /** Persistência local (neste aparelho) das escolhas do plano alimentar. */
 import { EMPTY_STATE, NO_PREFS, type Prefs, type PlanState } from './plan-engine';
 
-export type PlanSettings = { meals: 4 | 5 | 6; shift: boolean };
+/** `shiftDays`: dias de plantão (0 = segunda), os mesmos para Hoje, Semana e Compras. */
+export type PlanSettings = { meals: 4 | 5 | 6; shiftDays: number[] };
 export type Favorite = { id: string; name: string; meal: string; items: { name: string; grams: number; calories: number; protein: number; carbs: number; fat: number }[] };
-export const DEFAULT_SETTINGS: PlanSettings = { meals: 5, shift: false };
+export const DEFAULT_SETTINGS: PlanSettings = { meals: 5, shiftDays: [] };
 
 const K = { prefs: 'massafit-plan-prefs', settings: 'massafit-plan-settings', state: 'massafit-plan-state', fav: 'massafit-plan-favorites' };
 
@@ -14,7 +15,14 @@ function write(key: string, value: unknown) { try { localStorage.setItem(key, JS
 
 export const loadPrefs = (): Prefs => read<Prefs>(K.prefs, NO_PREFS);
 export const savePrefs = (p: Prefs) => write(K.prefs, p);
-export const loadSettings = (): PlanSettings => read<PlanSettings>(K.settings, DEFAULT_SETTINGS);
+export function parseSettings(raw: unknown): PlanSettings {
+  const v = (raw && typeof raw === 'object' ? raw : {}) as { meals?: unknown; shift?: unknown; shiftDays?: unknown };
+  const meals = v.meals === 4 || v.meals === 6 ? v.meals : 5;
+  const shiftDays = Array.isArray(v.shiftDays) ? [...new Set(v.shiftDays.filter((d): d is number => Number.isInteger(d) && d >= 0 && d <= 6))].sort()
+    : v.shift === true ? [0, 1, 2, 3, 4, 5, 6] : []; // valor antigo: plantão em todos os dias
+  return { meals, shiftDays };
+}
+export const loadSettings = (): PlanSettings => { try { return parseSettings(JSON.parse(localStorage.getItem(K.settings) ?? 'null')); } catch { return DEFAULT_SETTINGS; } };
 export const saveSettings = (s: PlanSettings) => write(K.settings, s);
 /** Trocas e cardápios escolhidos, guardados por dia da semana (0 = segunda). */
 export const loadStates = (): Record<string, PlanState> => { try { return JSON.parse(localStorage.getItem(K.state) ?? '{}') as Record<string, PlanState>; } catch { return {}; } };
