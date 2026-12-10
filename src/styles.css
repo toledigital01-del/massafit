@@ -78,43 +78,45 @@
 }
 
 :root {
+  color-scheme: light;
   --radius: 0.5rem;
-  --background: oklch(0.155 0.004 260);
-  --foreground: oklch(0.96 0.003 100);
-  --card: oklch(0.195 0.004 260);
+  --background: oklch(0.978 0.003 250);
+  --foreground: oklch(0.25 0.012 250);
+  --card: oklch(1 0 0);
   --card-foreground: var(--foreground);
-  --popover: oklch(0.22 0.004 260);
+  --popover: var(--card);
   --popover-foreground: var(--foreground);
-  --primary: oklch(0.84 0.16 125);
-  --primary-foreground: oklch(0.17 0.03 125);
-  --secondary: oklch(0.245 0.004 260);
+  --primary: oklch(0.46 0.115 160);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.947 0.005 250);
   --secondary-foreground: var(--foreground);
-  --muted: oklch(0.24 0.004 260);
-  --muted-foreground: oklch(0.65 0.006 260);
-  --accent: oklch(0.285 0.009 125);
+  --muted: var(--secondary);
+  --muted-foreground: oklch(0.48 0.015 250);
+  --accent: oklch(0.947 0.022 160);
   --accent-foreground: var(--primary);
   --success: var(--primary);
-  --protein: oklch(0.75 0.12 235);
-  --carbs: oklch(0.77 0.14 65);
-  --fat: oklch(0.73 0.1 335);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.28 0.005 260);
-  --input: var(--border);
+  --protein: oklch(0.49 0.11 240);
+  --carbs: oklch(0.49 0.105 65);
+  --fat: oklch(0.51 0.125 345);
+  --destructive: oklch(0.52 0.2 27);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0.895 0.007 250);
+  --input: oklch(0.82 0.012 250);
   --ring: var(--primary);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.984 0.003 247.858);
-  --sidebar-foreground: oklch(0.129 0.042 264.695);
-  --sidebar-primary: oklch(0.208 0.042 265.755);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.968 0.007 247.896);
-  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
-  --sidebar-border: oklch(0.929 0.013 255.508);
-  --sidebar-ring: oklch(0.704 0.04 256.788);
+  --chart-1: var(--primary);
+  --chart-2: var(--protein);
+  --chart-3: var(--carbs);
+  --chart-4: var(--fat);
+  --chart-5: oklch(0.55 0.085 195);
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --overlay: oklch(0.25 0.012 250 / 0.35);
 }
 
 .dark {
@@ -195,11 +197,11 @@
 .water-glass { height: 31px; width: 22px; border: 1.5px solid var(--border); border-top: none; border-radius: 2px 2px 5px 5px; display: inline-block; background: var(--secondary); }
 .water-glass.filled { background: color-mix(in oklch,var(--protein) 70%,var(--background)); border-color: var(--protein); }
 .health-notice { display: flex; gap: 8px; align-items: center; justify-content: center; color: var(--muted-foreground); font-size: 11px; padding: 26px 0 4px; }
-.dialog-overlay { position: fixed; inset: 0; background: oklch(0.07 0 0 / 0.8); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(5px); }
+.dialog-overlay { position: fixed; inset: 0; background: var(--overlay); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(5px); }
 .dialog-body { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 28px; width: 100%; max-width: 580px; max-height: 90dvh; overflow-y: auto; }
 .field { display: grid; gap: 7px; font-size: 12px; color: var(--muted-foreground); }
 .field input, .field select { min-height: 44px; border: 1px solid var(--input); border-radius: 6px; background: var(--background); color: var(--foreground); padding: 10px 12px; width: 100%; outline-color: var(--primary); }
-.google-button { background: oklch(0.188 0.002 285); border: 1px solid oklch(0.651 0.005 155); color: oklch(0.913 0.002 120); font-size: 14px; padding: 0 12px; gap: 10px; }
+.google-button { background: var(--card); border: 1px solid var(--input); color: var(--foreground); font-size: 14px; padding: 0 12px; gap: 10px; }
 .mobile-nav { display: none; }
 .nav-short { display: none; }
 .fade-in { animation: fade-in 400ms ease-out; }

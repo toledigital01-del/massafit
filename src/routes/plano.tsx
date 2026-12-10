@@ -21,7 +21,7 @@ export const Route = createFileRoute('/plano')({
   head: () => ({ meta: [
     { title: 'Plano alimentar flexível · MassaFit' },
     { name: 'description', content: 'Plano gerado pelas suas metas, com trocas equivalentes, preferências, registro em um toque e plano da semana.' },
-    { property: 'og:title', content: 'Plano alimentar · MassaFit' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' },
+    { property: 'og:title', content: 'Plano alimentar · MassaFit' }, { property: 'og:description', content: 'Monte seu plano alimentar com substituições, preferências e refeições para a semana.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' },
   ] }),
   component: Plan,
 });

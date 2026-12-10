@@ -14,7 +14,7 @@ export const Route = createFileRoute('/compras')({
   head: () => ({ meta: [
     { title: 'Lista de compras · MassaFit' },
     { name: 'description', content: 'Lista de compras para 1 semana, 2 semanas ou 1 mês, gerada a partir do seu plano alimentar, com quantidades somadas.' },
-    { property: 'og:title', content: 'Lista de compras · MassaFit' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' },
+    { property: 'og:title', content: 'Lista de compras · MassaFit' }, { property: 'og:description', content: 'Organize suas compras com quantidades práticas calculadas pelo plano alimentar da semana.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' },
   ] }),
   component: Shopping,
 });

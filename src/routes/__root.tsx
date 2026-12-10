@@ -91,7 +91,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:description", content: "Nutrição e evolução no seu ritmo." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "theme-color", content: "#141516" },
+      { name: "theme-color", content: "#f6f8fa" },
     ],
     links: [
       {
@@ -130,7 +130,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <AuthProvider><MassaFitShell><Outlet /></MassaFitShell><Toaster theme="dark" position="top-center" richColors/></AuthProvider>
+      <AuthProvider><MassaFitShell><Outlet /></MassaFitShell><Toaster theme="light" position="top-center" richColors/></AuthProvider>
     </QueryClientProvider>
   );
 }

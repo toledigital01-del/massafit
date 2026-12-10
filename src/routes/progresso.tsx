@@ -17,7 +17,7 @@ export const Route = createFileRoute('/progresso')({
   head: () => ({ meta: [
     { title: 'Meu progresso: medidas e fotos · MassaFit' },
     { name: 'description', content: 'Registre medidas do corpo e fotos de frente, lado e costas e compare o antes e o agora.' },
-    { property: 'og:title', content: 'Progresso · MassaFit' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' },
+    { property: 'og:title', content: 'Progresso · MassaFit' }, { property: 'og:description', content: 'Registre medidas e fotos de progresso e acompanhe sua evolução no MassaFit.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' },
   ] }),
   component: Progress,
 });
