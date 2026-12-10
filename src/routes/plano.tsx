@@ -111,23 +111,23 @@ function PlanBody(p: {
   const loggedCount = day.meals.filter(m => isLogged(mealKey(m))).length;
 
   return <div className="fade-in pb-8">
-    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 mb-4">
-      <div className="min-w-0"><h1 className="text-2xl font-bold">Plano alimentar<span className="text-primary">.</span></h1>
+    <div className="page-heading grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+      <div className="min-w-0"><p className="eyebrow mb-2">NUTRIÇÃO NO SEU RITMO</p><h1 className="font-extrabold">Plano alimentar<span className="text-primary">.</span></h1>
         <p className="text-xs text-muted-foreground mt-1">Meta: {kcal10(goals.calories).toLocaleString('pt-BR')} kcal · {goals.protein} g de proteína</p></div>
       <Button variant="secondary" size="icon" title="Preferências e restrições" aria-label="Preferências e restrições" onClick={() => p.setPrefOpen(true)}><Settings2/></Button>
     </div>
 
-    <div role="tablist" aria-label="Visão do plano" className="grid grid-cols-3 bg-secondary p-1 rounded-md mb-4">
+    <div role="tablist" aria-label="Visão do plano" className="plan-tabs grid grid-cols-3 bg-card border border-border p-1 rounded-md mb-5">
       {([['dia', 'Hoje'], ['semana', 'Semana'], ['receitas', 'Receitas']] as const).map(([t, label]) =>
-        <button type="button" key={t} role="tab" aria-selected={p.tab === t} className={`min-h-11 py-2.5 text-sm rounded-sm font-medium ${p.tab === t ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'}`} onClick={() => p.setTab(t)}>{label}</button>)}
+        <Button type="button" variant="ghost" key={t} role="tab" aria-selected={p.tab === t} className={`min-h-11 py-2.5 text-sm rounded-sm ${p.tab === t ? 'text-primary' : 'text-muted-foreground'}`} onClick={() => p.setTab(t)}>{label}</Button>)}
     </div>
 
     {p.tab === 'dia' && <>
       <div className="flex gap-1 mb-3 overflow-x-auto" role="group" aria-label="Dia da semana">{DAYS.map((d, i) =>
-        <button type="button" key={d} className={`flex-1 min-w-11 min-h-11 py-2 rounded-md text-xs ${weekday === i ? 'bg-primary text-primary-foreground font-semibold' : 'bg-secondary text-muted-foreground'}`} onClick={() => p.setWeekday(i)} aria-pressed={weekday === i}>
-          {d}{p.wo.trainingDays?.includes(i) ? <span className="block text-[9px] leading-none mt-0.5">treino</span> : <span className="block text-[9px] leading-none mt-0.5 opacity-0">.</span>}</button>)}</div>
+        <Button type="button" variant={weekday === i ? 'default' : 'ghost'} key={d} className={`flex-1 min-w-11 h-12 flex-col gap-1 px-1 py-2 rounded-md text-xs ${weekday === i ? '' : 'text-muted-foreground'}`} onClick={() => p.setWeekday(i)} aria-pressed={weekday === i}>
+          {d}{p.wo.trainingDays?.includes(i) ? <span className="block text-[9px] leading-none font-normal">treino</span> : <span className="block text-[9px] leading-none opacity-0">.</span>}</Button>)}</div>
 
-      <section className="panel p-4 mb-4">
+      <section className="plan-summary mb-5">
         <div className="flex items-baseline justify-between gap-2"><p className="text-2xl font-bold tabular-nums">{kcal10(day.kcal).toLocaleString('pt-BR')}<span className="text-sm font-normal text-muted-foreground"> kcal</span></p><p className="text-sm text-muted-foreground tabular-nums">{day.p} g proteína</p></div>
         <div className="h-1.5 bg-secondary rounded-full mt-2 overflow-hidden" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Calorias do plano em relação à meta"><div className="h-full bg-primary" style={{ width: `${pct}%` }}/></div>
         <p className="text-xs text-muted-foreground mt-2">{status} · {training ? 'dia de treino, mais carboidrato antes do treino' : 'dia de descanso'}</p>
@@ -136,9 +136,9 @@ function PlanBody(p: {
           {loggedCount > 0 && <Button variant="outline" className={loggedCount < day.meals.length ? '' : 'flex-1'} disabled={p.busy} onClick={() => void undoDay()}><Undo2/>{loggedCount < day.meals.length ? 'Desfazer' : 'Desfazer o dia'}</Button>}</div>}
       </section>
 
-      <div className="space-y-3">{day.meals.map(m => {
+      <div className="meal-list">{day.meals.map(m => {
         const logged = isLogged(mealKey(m));
-        return <section className={mealCardClass(logged)} key={m.type}>
+        return <section className={mealCardClass(logged)} data-done={logged} key={m.type}>
           <div className="flex items-start justify-between gap-2 mb-3">
             <MealTitle label={m.label} meta={m.time} sub={m.option.name} done={logged} />
             <div className="flex shrink-0"><Button variant="ghost" size="icon" title="Outro cardápio para esta refeição" aria-label="Outro cardápio para esta refeição" onClick={() => cycle(m)}><Shuffle/></Button><Button variant="ghost" size="icon" title="Salvar como favorito" aria-label="Salvar como favorito" onClick={() => saveFav(m)}><BookmarkPlus/></Button></div></div>

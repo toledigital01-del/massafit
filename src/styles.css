@@ -35,6 +35,9 @@
   --color-protein: var(--protein);
   --color-carbs: var(--carbs);
   --color-fat: var(--fat);
+  --shadow-card: var(--elevation-card);
+  --shadow-control: var(--elevation-control);
+  --shadow-navigation: var(--elevation-navigation);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -100,7 +103,7 @@
   --fat: oklch(0.51 0.125 345);
   --destructive: oklch(0.52 0.2 27);
   --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0.895 0.007 250);
+  --border: oklch(0.918 0.006 250);
   --input: oklch(0.82 0.012 250);
   --ring: var(--primary);
   --chart-1: var(--primary);
@@ -117,6 +120,9 @@
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
   --overlay: oklch(0.25 0.012 250 / 0.35);
+  --elevation-card: 0 2px 3px oklch(0.25 0.012 250 / 0.025), 0 8px 28px oklch(0.25 0.012 250 / 0.035);
+  --elevation-control: 0 2px 4px oklch(0.25 0.012 250 / 0.06);
+  --elevation-navigation: 0 -4px 24px oklch(0.25 0.012 250 / 0.045);
 }
 
 .dark {
@@ -168,19 +174,37 @@
 }
 
 .app-layout { max-width: 1600px; margin: auto; min-height: 100vh; }
-.app-sidebar { position: fixed; inset: 0 auto 0 0; width: 236px; background: var(--card); border-right: 1px solid var(--border); padding: 36px 24px; display: flex; flex-direction: column; z-index: 30; }
-.brand { font-size: 28px; font-weight: 850; display: flex; gap: 10px; align-items: center; }
-.brand-symbol { background: var(--primary); color: var(--primary-foreground); border-radius: 8px; width: 35px; height: 35px; display: grid; place-items: center; transform: rotate(-7deg); }
-.nav-item { justify-content: flex-start; width: 100%; height: 48px; gap: 13px; padding: 0 16px; color: var(--muted-foreground); font-size: 13px; }
-.nav-item.active { background: color-mix(in oklch, var(--primary) 11%, transparent); color: var(--primary); }
+.app-sidebar { position: fixed; inset: 0 auto 0 0; width: 236px; background: var(--sidebar); border-right: 1px solid var(--border); padding: 32px 20px 24px; display: flex; flex-direction: column; overflow-y: auto; z-index: 30; }
+.brand { font-size: 27px; font-weight: 800; display: flex; gap: 11px; align-items: center; line-height: 1.2; }
+.brand-symbol { background: var(--primary); color: var(--primary-foreground); border-radius: 8px; width: 37px; height: 37px; display: grid; place-items: center; transform: rotate(-7deg); box-shadow: var(--elevation-control); flex-shrink: 0; }
+.nav-item { justify-content: flex-start; width: 100%; height: 46px; gap: 13px; padding: 0 14px; color: var(--muted-foreground); font-size: 13px; font-weight: 500; position: relative; }
+.nav-item.active { background: var(--accent); color: var(--primary); font-weight: 700; }
+.app-sidebar .nav-item.active::before { content: ''; position: absolute; left: -20px; height: 22px; width: 3px; background: var(--primary); border-radius: 0 3px 3px 0; }
 .nav-item svg { width: 19px; height: 19px; }
 .app-main { margin-left: 236px; padding: 0 42px 32px; }
-.topbar { height: 88px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
-.eyebrow { text-transform: uppercase; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; color: var(--muted-foreground); }
-.dashboard-heading { padding: 34px 0 27px; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
-.dashboard-heading h1 { font-size: 30px; font-weight: 750; }
-.panel { background: var(--card); border: 1px solid var(--border); border-radius: 8px; }
-.section-title { font-size: 17px; font-weight: 700; }
+.topbar { height: 80px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.eyebrow { text-transform: uppercase; font-size: 10px; font-weight: 700; letter-spacing: 0; color: var(--muted-foreground); }
+.dashboard-heading { padding: 32px 0 26px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.dashboard-heading h1 { font-size: 32px; font-weight: 800; line-height: 1.25; text-wrap: balance; }
+.page-heading { padding-block: 30px 24px; }
+.page-heading h1 { font-size: 30px; line-height: 1.25; }
+.panel { background: var(--card); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--elevation-card); }
+.section-title { font-size: 16px; font-weight: 750; line-height: 1.4; }
+.section-icon { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: var(--accent); color: var(--primary); flex-shrink: 0; }
+.section-icon.protein { background: color-mix(in oklch, var(--protein) 9%, var(--card)); color: var(--protein); }
+.section-icon.fat { background: color-mix(in oklch, var(--fat) 9%, var(--card)); color: var(--fat); }
+.plan-summary { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding-block: 22px; }
+.meal-card { border-top: 3px solid color-mix(in oklch, var(--primary) 22%, var(--card)); }
+.meal-card[data-done=true] { border-top-color: var(--primary); }
+.meal-title { font-size: 17px; font-weight: 750; line-height: 1.3; text-wrap: balance; }
+.meal-list { display: grid; gap: 16px; }
+.preview-notice { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 20px; border-bottom: 1px solid var(--border); padding-block: 12px; font-size: 11px; color: var(--muted-foreground); }
+.preview-notice > span:first-child { display: flex; align-items: center; gap: 8px; }
+.preview-notice svg { flex-shrink: 0; }
+.preview-notice > span:last-child { display: flex; flex-wrap: wrap; gap: 14px; }
+.plan-tabs { box-shadow: var(--elevation-control); }
+.plan-tabs [aria-selected=true] { background: var(--accent); color: var(--primary); }
+.nutrition-panel { position: relative; border-top: 3px solid var(--primary); }
 .macro-ring { width: 150px; height: 150px; position: relative; display: grid; place-items: center; flex-shrink: 0; }
 .macro-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
 .ring-track { stroke: var(--secondary); }
@@ -189,14 +213,14 @@
 .ring-carbs { stroke: var(--carbs); }
 .ring-fat { stroke: var(--fat); }
 .macro-ring.small { width: 90px; height: 90px; }
-.macro-ring circle { fill: none; stroke-width: 7; }
-.ring-value { font-size: 28px; font-weight: 800; line-height: 1.2; }
+.macro-ring circle { fill: none; stroke-width: 6; }
+.ring-value { font-size: 30px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .small .ring-value { font-size: 20px; }
 .nutrition-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-.meal-image { width: 100%; height: 190px; object-fit: cover; }
+.meal-image { width: 100%; height: 225px; object-fit: cover; }
 .water-glass { height: 31px; width: 22px; border: 1.5px solid var(--border); border-top: none; border-radius: 2px 2px 5px 5px; display: inline-block; background: var(--secondary); }
 .water-glass.filled { background: color-mix(in oklch,var(--protein) 70%,var(--background)); border-color: var(--protein); }
-.health-notice { display: flex; gap: 8px; align-items: center; justify-content: center; color: var(--muted-foreground); font-size: 11px; padding: 26px 0 4px; }
+.health-notice { display: flex; gap: 8px; align-items: center; justify-content: center; color: var(--muted-foreground); font-size: 11px; padding: 24px 0 4px; margin-top: 28px; border-top: 1px solid var(--border); }
 .dialog-overlay { position: fixed; inset: 0; background: var(--overlay); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(5px); }
 .dialog-body { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 28px; width: 100%; max-width: 580px; max-height: 90dvh; overflow-y: auto; }
 .field { display: grid; gap: 7px; font-size: 12px; color: var(--muted-foreground); }
@@ -208,6 +232,7 @@
 @keyframes fade-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 @media(min-width:1600px) { .app-sidebar { left: calc((100vw - 1600px)/2); } }
 @media(max-width:1150px) { .app-sidebar { width: 200px; padding: 30px 16px; } .app-main { margin-left: 200px; padding-inline: 26px; } .macro-ring { width: 125px; height: 125px; } .macro-ring.small { width: 78px; height: 78px; } }
-@media(max-width:850px) { .app-sidebar { display: none; } .app-main { margin-left: 0; padding: 0 22px 95px; } .mobile-nav { display: flex; position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1px solid var(--border); padding: 10px 14px max(10px,env(safe-area-inset-bottom)); z-index: 40; justify-content: space-around; } .mobile-nav { padding-left: 6px !important; padding-right: 6px !important; } .mobile-nav .nav-item { flex-direction: column; gap: 5px; font-size: 10px; height: 47px; padding: 4px 3px; flex: 1 1 0; min-width: 0; } .mobile-nav .nav-long { display: none; } .mobile-nav .nav-short { display: inline; } .topbar { height: 72px; } }
-@media(max-width:600px) { .app-main { padding-inline: 18px; } .dashboard-heading { align-items: flex-start; padding: 26px 0 22px; flex-direction: column; } .dashboard-heading h1 { font-size: 25px; } .nutrition-grid { grid-template-columns: 1fr; gap: 16px; } .macro-ring { width: 130px; height: 130px; } .macro-ring.small { width: 83px; height: 83px; } .dialog-body { padding: 22px; } .health-notice { align-items: flex-start; font-size: 10px; } }
+@media(min-width:1280px) { .meal-list { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+@media(max-width:850px) { .app-sidebar { display: none; } .app-main { margin-left: 0; padding: 0 22px 95px; } .mobile-nav { display: flex; position: fixed; bottom: 0; left: 0; right: 0; background: color-mix(in oklch, var(--card) 96%, transparent); backdrop-filter: blur(12px); border-top: 1px solid var(--border); box-shadow: var(--elevation-navigation); padding: 8px 6px max(8px,env(safe-area-inset-bottom)); z-index: 40; justify-content: space-around; } .mobile-nav .nav-item { flex-direction: column; gap: 5px; font-size: 10px; height: 49px; padding: 5px 3px; flex: 1 1 0; min-width: 0; } .mobile-nav .nav-long { display: none; } .mobile-nav .nav-short { display: inline; } .topbar { height: 72px; } }
+@media(max-width:600px) { .app-main { padding-inline: 18px; } .dashboard-heading { align-items: flex-start; padding: 24px 0 22px; flex-direction: column; gap: 18px; } .dashboard-heading h1, .page-heading h1 { font-size: 26px; } .page-heading { padding-block: 24px 22px; } .nutrition-grid { grid-template-columns: 1fr; gap: 16px; } .macro-ring { width: 124px; height: 124px; } .macro-ring.small { width: 78px; height: 78px; } .dialog-body { padding: 22px; } .health-notice { align-items: flex-start; font-size: 10px; } .preview-notice { font-size: 10px; padding-block: 10px; } .meal-title { font-size: 16px; } .meal-image { height: 205px; } }
 @media(prefers-reduced-motion:reduce) { .fade-in { animation: none; } }
