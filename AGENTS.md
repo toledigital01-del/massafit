@@ -36,4 +36,5 @@ use the editor.
 - A single root auth provider owns identity transitions and clears user query caches on sign-out to avoid cross-account data leakage.
 - Home-screen installation uses manifest-only PWA support, without offline caching, to preserve preview and OAuth behavior.
 - Workout plan, exercise cues and double-progression rules live in a pure module with tests; only performed sets are stored per user.
+- Workout history derives from performed sets in a tested browser-safe module; keep timed holds separate from repetitions and load volume to avoid misleading summaries.
 - Shared visual polish uses semantic colors and elevation tokens in the global stylesheet and Button variants, so all screens stay consistent without changing domain logic.

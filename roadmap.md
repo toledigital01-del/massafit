@@ -1,4 +1,5 @@
 # MassaFit
+- [ ] Treinos: histórico detalhado, referência por série e navegação para o próximo exercício; conferir registro autenticado e celular.
 - [x] Acabamento premium: navegação, painel, plano alimentar e revisão visual no celular e computador.
 - [x] Compras: unidades e embalagens práticas, sem mudar a soma da Semana; revisão das telas do plano no celular.
 - [ ] Etapa 1: cadastro por e-mail e Google, perfil e metas calculadas e editáveis.
