@@ -1,5 +1,5 @@
 # MassaFit
-- [ ] Acabamento premium: navegação, painel, plano alimentar e revisão visual no celular e computador.
+- [x] Acabamento premium: navegação, painel, plano alimentar e revisão visual no celular e computador.
 - [x] Compras: unidades e embalagens práticas, sem mudar a soma da Semana; revisão das telas do plano no celular.
 - [ ] Etapa 1: cadastro por e-mail e Google, perfil e metas calculadas e editáveis.
 - [ ] Etapa 2: painel diário, alimentos brasileiros, diário, água e suplementos.
