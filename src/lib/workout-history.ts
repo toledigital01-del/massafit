@@ -1,6 +1,9 @@
 import { isNewRecord, type SetRow } from './records';
 import type { Exercise } from './workout';
 
+/** Wall-clock countdown catches up after the browser suspends its timers. */
+export const restSecondsLeft = (deadline: number, now: number) => Math.max(0, Math.ceil((deadline - now) / 1000));
+
 /** Only performed sets count. Timed holds remain seconds, never repetitions or kg volume. */
 export function workoutHistory(logs: SetRow[], exercises: Exercise[]) {
   const bySlug = new Map(exercises.map(e => [e.slug, e]));
